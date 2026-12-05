@@ -23,6 +23,7 @@
     libreoffice-qt6
     mpv
     obs-studio
+    photocraft
     qbittorrent
     qemu
     quickemu # qemu wrapper
@@ -110,6 +111,5 @@
 
     #--- my own packages
     (callPackage ./jogger.nix { })
-    (callPackage ./photocraft.nix { src = inputs.photocraft; })
   ];
 }

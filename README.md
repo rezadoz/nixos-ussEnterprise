@@ -43,15 +43,13 @@ _  / / /_  ___/_  ___/_  __/  __  __ \  __/  _ \_  ___/_  /__  ___/  _ \
 ├── networking.nix
 ├── nvim.nix            # neovim (home-manager)
 ├── packages.nix
-├── photocraft-export-presets.patch
-├── photocraft.nix      # photocraft package
 ├── README.md
 ├── services.nix
 ├── update.sh           # alias = update
 ├── xmpp.nix            # prosody, LAN only
 └── zsh.nix
 
-3 directories, 24 files
+3 directories, 22 files
 ```
 
 ## specs
