@@ -10,6 +10,7 @@
 #     discord
     discordo
     feh
+    filmcraft
     fish
     ffmpeg
     geeqie
@@ -29,6 +30,7 @@
     quickemu # qemu wrapper
     retroarch
     pcsx2
+    photocraft
     profanity # xmpp (tui)
     psi-plus # xmpp (gui)
     #steam # redudant, using `programs.steam.enable = true;`
