@@ -11,7 +11,6 @@
     discordo
     feh
     filmcraft
-    fish
     ffmpeg
     geeqie
     ghostty
@@ -42,6 +41,10 @@
     yazi
     zathura
     zapzap # whatapp
+
+    #---- shells
+    fish
+    nushell
     zsh zsh-powerlevel10k
 
     #--- finance
