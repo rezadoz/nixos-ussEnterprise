@@ -17,8 +17,8 @@ Usage: $(basename "$0") [options]
 Update the flake, rebuild NixOS, and commit/push the config in ${REPO}.
 
 Options:
-  -m, --message MSG   use MSG as the commit message
-                      (default: the new system version string)
+  -m, --message MSG   use MSG as the commit message, with the new
+                      system version appended (default: the version alone)
   -n, --no-push       commit locally but don't push to GitHub
   -h, --help          show this help and exit
 EOF
@@ -120,13 +120,14 @@ date +%s > "$LOG_FILE"
 # Take the version from the activated system, so it's always a single clean string
 version=$(readlink -f /run/current-system | grep -oP "(?<=-${HOST}-)\S+")
 
-# A custom message takes priority; otherwise fall back to the version string
-if [[ -z "$commit_msg" ]]; then
-    if [[ -z "$version" ]]; then
-        printf "${ansi_yellow}warning: could not parse version number and no -m given, skipping git commit${reset}\n"
-        exit 0
-    fi
+# A custom message gets the version appended; otherwise the version is the message
+if [[ -n "$commit_msg" ]]; then
+    [[ -n "$version" ]] && commit_msg="$commit_msg $version"
+elif [[ -n "$version" ]]; then
     commit_msg="$version"
+else
+    printf "${ansi_yellow}warning: could not parse version number and no -m given, skipping git commit${reset}\n"
+    exit 0
 fi
 
 printf "${ansi_green}(3/3) committing config to git... [${commit_msg}]${reset}\n"
