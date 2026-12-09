@@ -77,6 +77,7 @@
     pv
     qdirstat
     termdown
+    tmux
     tree
     weather
     unzip
