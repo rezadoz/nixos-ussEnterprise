@@ -10,13 +10,67 @@ REPO="/etc/nixos"
 HOST="uss-enterprise"
 SSH_KEY="$HOME/.ssh/id_github"
 
+usage() {
+    cat <<EOF
+Usage: $(basename "$0") [options]
+
+Update the flake, rebuild NixOS, and commit/push the config in ${REPO}.
+
+Options:
+  -m, --message MSG   use MSG as the commit message
+                      (default: the new system version string)
+  -n, --no-push       commit locally but don't push to GitHub
+  -h, --help          show this help and exit
+EOF
+}
+
+# --- argument parsing ---
+commit_msg=""
+do_push=true
+
+while [[ $# -gt 0 ]]; do
+    case "$1" in
+        -m|--message)
+            if [[ -z "${2-}" ]]; then
+                printf "${ansi_red}error: $1 requires a message${reset}\n" >&2
+                usage >&2
+                exit 1
+            fi
+            commit_msg="$2"
+            shift 2
+            ;;
+        --message=*)
+            commit_msg="${1#*=}"
+            if [[ -z "$commit_msg" ]]; then
+                printf "${ansi_red}error: --message requires a message${reset}\n" >&2
+                exit 1
+            fi
+            shift
+            ;;
+        -n|--no-push)
+            do_push=false
+            shift
+            ;;
+        -h|--help)
+            usage
+            exit 0
+            ;;
+        *)
+            printf "${ansi_red}error: unknown option: $1${reset}\n" >&2
+            usage >&2
+            exit 1
+            ;;
+    esac
+done
+
 # Git runs as root (the repo is root-owned) but authenticates with the user's key.
 # sudo -E keeps HOME, so the user's ~/.gitconfig identity is used for commits.
 export GIT_SSH_COMMAND="ssh -i $SSH_KEY -o IdentitiesOnly=yes -o UserKnownHostsFile=$HOME/.ssh/known_hosts"
 rgit() { sudo -E git -C "$REPO" "$@"; }
 
-if [[ ! -r "$SSH_KEY" ]]; then
-    printf "${ansi_red}error: ssh key not found at ${SSH_KEY}${reset}\n"
+# The key is only needed for pushing
+if $do_push && [[ ! -r "$SSH_KEY" ]]; then
+    printf "${ansi_red}error: ssh key not found at ${SSH_KEY} (use -n to skip pushing)${reset}\n"
     exit 1
 fi
 
@@ -66,17 +120,26 @@ date +%s > "$LOG_FILE"
 # Take the version from the activated system, so it's always a single clean string
 version=$(readlink -f /run/current-system | grep -oP "(?<=-${HOST}-)\S+")
 
-if [[ -z "$version" ]]; then
-    printf "${ansi_yellow}warning: could not parse version number, skipping git commit${reset}\n"
-    exit 0
+# A custom message takes priority; otherwise fall back to the version string
+if [[ -z "$commit_msg" ]]; then
+    if [[ -z "$version" ]]; then
+        printf "${ansi_yellow}warning: could not parse version number and no -m given, skipping git commit${reset}\n"
+        exit 0
+    fi
+    commit_msg="$version"
 fi
 
-printf "${ansi_green}(3/3) committing config to git... [${version}]${reset}\n"
+printf "${ansi_green}(3/3) committing config to git... [${commit_msg}]${reset}\n"
 rgit add .
 if rgit diff --cached --quiet; then
     printf "${ansi_cyan}nothing new to commit${reset}\n"
 else
-    rgit commit -m "$version"
+    rgit commit -m "$commit_msg"
+fi
+
+if ! $do_push; then
+    printf "${ansi_cyan}--no-push given, skipping git push${reset}\n"
+    exit 0
 fi
 
 # Push even when there was nothing to commit, so earlier unpushed commits go out too
