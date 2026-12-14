@@ -36,6 +36,7 @@
     protonup-qt
     tor-browser
     tlrc # tldr
+    vlc
     wineWow64Packages.waylandFull
     winetricks
     yazi
