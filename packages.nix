@@ -94,6 +94,7 @@
     autoconf
     automake
     binutils
+    cargo
     clang
     cmake
     curl
@@ -112,6 +113,7 @@
     patch
     pkg-config
     python3
+    rustc
     rustup
     stdenv.cc
     wget
