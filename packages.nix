@@ -49,6 +49,14 @@
     zsh zsh-powerlevel10k
 
     #--- finance
+    (eigenwallet.overrideAttrs (old: {
+    buildInputs = (old.buildInputs or [ ]) ++ [ sqlite ];
+    nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [ pkg-config ];
+    preBuild = (old.preBuild or "") + ''
+        export LIBGIT2_NO_VENDOR=0
+    '';
+    }))
+    feather
     gnucash
     hledger
     hledger-ui
