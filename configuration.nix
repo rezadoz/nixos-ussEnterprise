@@ -63,6 +63,11 @@
     };
   };
 
+  programs.gnupg.agent = {
+    enable = true;
+    pinentryPackage = pkgs.pinentry-curses;  # or pkgs.pinentry-gnome3 / pkgs.pinentry-qt
+  };
+
   hardware.graphics = {
   enable = true;
   extraPackages = with pkgs; [ nvidia-vaapi-driver ];
