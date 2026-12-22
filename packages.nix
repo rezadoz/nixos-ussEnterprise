@@ -12,6 +12,7 @@
     feh
     filmcraft
     ffmpeg
+    fooyin  # foobar clone
     geeqie
     ghostty
     gimp gimpPlugins.gmic
