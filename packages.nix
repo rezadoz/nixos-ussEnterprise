@@ -75,6 +75,7 @@
     gnupg
     hunspellDicts.en-us-large
     imagemagick
+    libnotify
     lolcat
     lsd
     pik # interactive process killer
