@@ -13,7 +13,10 @@
 
   boot.loader.systemd-boot.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;
-  boot.kernelPackages = pkgs.linuxPackages_latest;
+  # Pinned: the nvidia 580 driver (host.nix, needed for the GTX 1070) doesn't
+  # build on linux 7.4 yet (nixpkgs#607411). Go back to linuxPackages_latest
+  # once that is fixed.
+  boot.kernelPackages = pkgs.linuxPackages_7_3;
   # next 2 LOC are for building for raspi
   boot.binfmt.emulatedSystems = [ "aarch64-linux" ];
   boot.binfmt.preferStaticEmulators = true;
