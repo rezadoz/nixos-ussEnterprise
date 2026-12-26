@@ -122,7 +122,12 @@
     openssl
     patch
     pkg-config
-    python3
+    # python 3.14.11's HTML docs don't build on nixos-unstable (nixpkgs#607229).
+    # Same workaround as nixpkgs#607275; go back to plain `python3` once the
+    # channel includes it.
+    (python3 // {
+      doc = python3.doc.overrideAttrs { preBuildSphinx = "ln -s Doc/tools tools"; };
+    })
     rustc
     rustup
     stdenv.cc
