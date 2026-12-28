@@ -39,6 +39,39 @@
   };
 
   ############################################################
+  # Nix build memory limits
+  # Builds share one capped slice, so a runaway build gets
+  # OOM-killed inside the slice instead of taking Plasma down.
+  #
+  # The slice needs both of these, because root skips the daemon:
+  #   - nix-daemon: builds started as a normal user
+  #   - `sudo nixos-rebuild`: evaluates and builds in its own
+  #     process, so update.sh and the `rebuild` alias start it in
+  #     this slice with systemd-run
+  ############################################################
+  systemd.slices.nixbuild = {
+    description = "Nix builds (memory capped)";
+    sliceConfig = {
+      MemoryMax = "70%";      # of RAM: ~22 GB of 32
+      MemorySwapMax = "4G";   # don't let builds fill zram + swapfile
+      CPUWeight = 20;         # default is 100; desktop wins when busy
+    };
+  };
+
+  systemd.services.nix-daemon.serviceConfig = {
+    Slice = "nixbuild.slice";
+    OOMPolicy = "continue";   # lose the one build, not the whole daemon
+    OOMScoreAdjust = 500;     # if all of RAM runs out, kill builds first
+  };
+
+  # The defaults (12 jobs x 12 threads each) allow ~144 compilers at once.
+  # Keep max-jobs * cores near the 12 hardware threads.
+  nix.settings = {
+    max-jobs = 2;
+    cores = 6;
+  };
+
+  ############################################################
   # Bluetooth
   ############################################################
   hardware.bluetooth = {

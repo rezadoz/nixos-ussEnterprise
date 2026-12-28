@@ -106,7 +106,10 @@ if ! sudo nix flake update --flake "$REPO"; then
 fi
 
 printf "${ansi_yellow}(2/3) nixos-rebuild switch...${reset}\n"
-sudo nixos-rebuild switch --flake "$REPO#$HOST" 2>&1 | nom
+# As root, nix builds in this process rather than in nix-daemon, so put it in the
+# memory-capped slice from host.nix. choom makes it the first pick for the OOM killer.
+sudo systemd-run --scope --quiet --collect --slice=nixbuild.slice -p OOMPolicy=continue \
+    choom -n 500 -- nixos-rebuild switch --flake "$REPO#$HOST" 2>&1 | nom
 rebuild_status=${PIPESTATUS[0]}
 
 if [[ $rebuild_status -ne 0 ]]; then

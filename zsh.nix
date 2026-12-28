@@ -61,7 +61,8 @@ in
       nsu    = "nix search nixpkgs-unstable";
       ngc    = "sudo nix-collect-garbage -d";
       nlo    = "nix profile list";
-      rebuild    = "sudo nixos-rebuild switch --flake /etc/nixos#uss-enterprise";
+      # runs in the memory-capped slice from host.nix, same as update.sh
+      rebuild    = "sudo systemd-run --scope --quiet --collect --slice=nixbuild.slice -p OOMPolicy=continue choom -n 500 -- nixos-rebuild switch --flake /etc/nixos#uss-enterprise";
       restartplasma = "kwin_wayland --replace &";	# restart plasma shell
 
       # --- LAN ---
