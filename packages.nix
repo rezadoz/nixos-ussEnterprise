@@ -26,8 +26,8 @@
     obs-studio
     photocraft
     qbittorrent
-    qemu
-    quickemu # qemu wrapper
+#     qemu
+#     quickemu # qemu wrapper
     retroarch
     pcsx2
     photocraft
