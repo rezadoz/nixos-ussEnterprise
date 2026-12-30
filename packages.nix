@@ -64,7 +64,7 @@
     hledger-web
 
     #--- utilities
-    _7zz-rar unrar
+    _7zz-rar p7zip unrar
     bat
     bk  # epub reader
     dust  # disk usage
