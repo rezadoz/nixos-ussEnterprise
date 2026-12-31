@@ -67,6 +67,7 @@
     _7zz-rar p7zip unrar
     bat
     bk  # epub reader
+    cryptsetup  # LUKS, for the vault HDD in host.nix
     dust  # disk usage
     fastfetch
     figlet

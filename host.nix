@@ -15,6 +15,25 @@
     ];
   };
 
+  # vault: LUKS2 + btrfs on the 1 TB WD Blue. Stays locked at boot.
+  # Unlock with `vault-open`, lock with `vault-close` (zsh.nix).
+  # Found by label, so reformatting with the same labels needs no edit here.
+  environment.etc.crypttab.text = ''
+    # name  device                         keyfile  options
+    vault   /dev/disk/by-label/vault-luks  none     luks,noauto,nofail
+  '';
+
+  fileSystems."/mnt/vault" = {
+    device = "/dev/mapper/vault";
+    fsType = "btrfs";
+    options = [
+      "noauto"        # only mounted by vault-open
+      "nofail"
+      "noatime"
+      "compress=zstd"
+    ];
+  };
+
   ############################################################
   # Swap
   # NixOS does not support a truly "dynamic" swapfile, but you

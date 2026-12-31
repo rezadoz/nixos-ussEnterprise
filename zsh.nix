@@ -65,6 +65,11 @@ in
       rebuild    = "sudo systemd-run --scope --quiet --collect --slice=nixbuild.slice -p OOMPolicy=continue choom -n 500 -- nixos-rebuild switch --flake /etc/nixos#uss-enterprise";
       restartplasma = "kwin_wayland --replace &";	# restart plasma shell
 
+      # --- Encrypted HDD (host.nix) ---
+      # Starting the mount pulls in the unlock, which asks for the passphrase.
+      vault-open  = "sudo systemctl start mnt-vault.mount && command df -h /mnt/vault";
+      vault-close = "sudo systemctl stop mnt-vault.mount && sudo systemctl stop systemd-cryptsetup@vault.service";
+
       # --- LAN ---
       # Finds the host, exports $<HOST>_IP, connects. `lanscan` to refresh by hand.
       ssh-ideapad  = "_lan_ensure ideapad && ssh -o HostKeyAlias=ideapad nasrin@$IDEAPAD_IP";
