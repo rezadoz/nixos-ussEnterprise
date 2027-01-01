@@ -47,6 +47,17 @@ in
   services.blueman.enable = true;
 
   ############################################################
+  # Baloo (KDE file indexer): off
+  # It's a required package in the plasma6 module, so excludePackages
+  # can't drop it. This disables it for every user instead; [$i] locks
+  # the group so ~/.config/baloofilerc can't turn it back on.
+  ############################################################
+  environment.etc."xdg/baloofilerc".text = ''
+    [Basic Settings][$i]
+    Indexing-Enabled=false
+  '';
+
+  ############################################################
   # Jellyfin
   ############################################################
   services.jellyfin = {
